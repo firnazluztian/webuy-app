@@ -1,5 +1,22 @@
 # Changelog — @webuy/web
 
+## [web@0.1.2] - 2026-11-30
+
+- feat: add gen ui tabs
+- feat: enhance speech to text, and product list
+- feat: enhance homepage
+- feat: enhance product, session expired, and skeleton loader
+- feat: enhance search and product detail
+- feat: add account menus
+- feat: enhance login ui
+- feat: enhance assistant bot avatar
+- feat: add ai assistant claude
+- feat: enhance product page
+- feat: enhance homepage
+- feat: add skeleton pages of overal journeys
+- feat: add doc rules and reports
+- Release bo@0.1.1
+
 ## [web@0.1.1] - 2026-11-25
 
 - feat: handle script version/tagging
