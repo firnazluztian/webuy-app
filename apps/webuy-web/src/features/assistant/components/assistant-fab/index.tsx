@@ -5,10 +5,14 @@ import { Mascot } from 'page-mascot';
 import { useEffect, useState } from 'react';
 import { ChatPanel } from '@/features/assistant/components/chat-panel';
 import { useAssistantChat } from '@/features/assistant/hooks/use-assistant-chat';
+import { usePageControlEffects } from '@/features/assistant/hooks/use-page-control-effects';
 import {
   loadAssistantBubbleDismissed,
+  loadAssistantMode,
   saveAssistantBubbleDismissed,
+  saveAssistantMode,
 } from '@/features/assistant/storage';
+import type { AssistantMode } from '@/features/assistant/types';
 import { useTranslations } from '@/features/shell/hooks/use-translations';
 import type { Locale } from '@/i18n/types';
 
@@ -28,12 +32,26 @@ export const AssistantFab = ({ locale }: AssistantFabProps) => {
   const t = useTranslations(locale);
   const [isOpen, setIsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
+  // Default general for SSR; restore last mode after hydrate.
+  const [mode, setMode] = useState<AssistantMode>('general');
   // Start hidden to avoid SSR/client mismatch; reveal after hydrate if not dismissed.
   const [isBubbleVisible, setIsBubbleVisible] = useState(false);
   // Mobile-first: bot button until we know we are at `sm`+.
   const [isDesktop, setIsDesktop] = useState(false);
-  const { messages, sendMessage, status, error, clearConversation } =
-    useAssistantChat(locale);
+
+  const generalChat = useAssistantChat(locale, 'general');
+  const generativeChat = useAssistantChat(locale, 'generative');
+  const activeChat = mode === 'generative' ? generativeChat : generalChat;
+
+  usePageControlEffects({
+    enabled: mode === 'generative',
+    messages: generativeChat.messages,
+  });
+
+  const handleModeChange = (next: AssistantMode) => {
+    setMode(next);
+    saveAssistantMode(next);
+  };
 
   const closeAll = () => {
     setIsOpen(false);
@@ -53,6 +71,7 @@ export const AssistantFab = ({ locale }: AssistantFabProps) => {
   };
 
   useEffect(() => {
+    setMode(loadAssistantMode());
     if (!loadAssistantBubbleDismissed()) {
       setIsBubbleVisible(true);
     }
@@ -94,16 +113,23 @@ export const AssistantFab = ({ locale }: AssistantFabProps) => {
     setIsOpen(true);
   };
 
+  const backdrop = mode === 'generative' ? 'transparent' : 'blur';
+
+  const popoverOpen = isOpen && !isExpanded;
+  const dialogOpen = isOpen && isExpanded;
+
   const panelProps = {
     locale,
-    messages,
-    status,
-    error,
+    mode,
+    onModeChange: handleModeChange,
+    messages: activeChat.messages,
+    status: activeChat.status,
+    error: activeChat.error,
     isExpanded,
     onToggleExpanded: handleToggleExpanded,
-    onClearConversation: clearConversation,
+    onClearConversation: activeChat.clearConversation,
     onSendMessage: (text: string) => {
-      void sendMessage({ text });
+      void activeChat.sendMessage({ text });
     },
     onNavigateAway: closeAll,
   } as const;
@@ -147,13 +173,13 @@ export const AssistantFab = ({ locale }: AssistantFabProps) => {
           placement="top-end"
           variant="elevated"
           color="light"
-          backdrop="blur"
+          backdrop={backdrop}
           isDismissable
           shouldCloseOnScroll={false}
           offset={12}
           triggerScaleOnOpen={false}
           zIndex={60}
-          isOpen={isOpen && !isExpanded}
+          isOpen={popoverOpen}
           onOpenChange={(open) => {
             if (isExpanded) {
               if (!open) {
@@ -166,7 +192,7 @@ export const AssistantFab = ({ locale }: AssistantFabProps) => {
           className="m-0 max-w-2xl w-full overflow-hidden rounded-lg p-0"
           content={
             <div className="flex h-[min(70vh,560px)] w-[min(100vw-2rem,24rem)] flex-col overflow-hidden sm:w-md">
-              <ChatPanel {...panelProps} />
+              <ChatPanel {...panelProps} isOpen={popoverOpen} />
             </div>
           }
         >
@@ -214,16 +240,16 @@ export const AssistantFab = ({ locale }: AssistantFabProps) => {
       </div>
 
       <Dialog
-        isOpen={isOpen && isExpanded}
+        isOpen={dialogOpen}
         onClose={closeAll}
-        backdrop="blur"
+        backdrop={backdrop}
         closeOnBackdropClick
         scrollBehavior="outside"
         position="right"
         sizeClassName="h-full max-h-none w-full max-w-md sm:max-w-lg"
         className="flex h-full flex-col overflow-hidden p-0"
       >
-        <ChatPanel {...panelProps} />
+        <ChatPanel {...panelProps} isOpen={dialogOpen} />
       </Dialog>
     </>
   );

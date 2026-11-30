@@ -1,37 +1,45 @@
 'use client';
 
-import { Button, Skeleton, Text, Input } from '@kiichan/design-system';
+import { Button, Input, Skeleton, Text } from '@kiichan/design-system';
 import type { ChatStatus, UIMessage } from 'ai';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSession } from '@/features/account/hooks/use-session';
 import { LoginGate } from '@/features/assistant/components/login-gate';
 import { MessageList } from '@/features/assistant/components/message-list';
 import { WelcomeEmpty } from '@/features/assistant/components/welcome-empty';
 import { useSpeechToText } from '@/features/assistant/hooks/use-speech-to-text';
+import type { AssistantMode } from '@/features/assistant/types';
 import { useTranslations } from '@/features/shell/hooks/use-translations';
 import type { Locale } from '@/i18n/types';
 
 interface ChatPanelProps {
   locale: Locale;
+  mode: AssistantMode;
+  onModeChange: (mode: AssistantMode) => void;
   messages: UIMessage[];
   status: ChatStatus;
   error: Error | undefined;
   onSendMessage: (text: string) => void;
   onClearConversation: () => void;
   onNavigateAway?: () => void;
+  /** True while this panel shell (popover or dialog) is visible. */
+  isOpen: boolean;
   isExpanded: boolean;
   onToggleExpanded: () => void;
 }
 
 export const ChatPanel = ({
   locale,
+  mode,
+  onModeChange,
   messages,
   status,
   error,
   onSendMessage,
   onClearConversation,
   onNavigateAway,
+  isOpen,
   isExpanded,
   onToggleExpanded,
 }: ChatPanelProps) => {
@@ -41,6 +49,14 @@ export const ChatPanel = ({
   const [input, setInput] = useState('');
   const [scrollNonce, setScrollNonce] = useState(0);
 
+  // Reopen / mode switch: pin to the latest messages (Popover may keep us mounted).
+  useEffect(() => {
+    if (!isOpen || messages.length === 0) {
+      return;
+    }
+    setScrollNonce((value) => value + 1);
+  }, [isOpen, mode, messages.length]);
+
   const isBusy = status === 'submitted' || status === 'streaming';
   const isSignedIn = Boolean(session.data);
   const canClear = isSignedIn && messages.length > 0 && !isBusy;
@@ -48,6 +64,19 @@ export const ChatPanel = ({
     session.data?.firstName?.trim() ||
     session.data?.username?.trim() ||
     t.shell.assistantGuestName;
+
+  const subtitle =
+    mode === 'generative'
+      ? t.shell.assistantGenerativeSubtitle
+      : t.shell.assistantSubtitle;
+  const placeholder =
+    mode === 'generative'
+      ? t.shell.assistantGenerativePlaceholder
+      : t.shell.assistantPlaceholder;
+  const emptyLabel =
+    mode === 'generative'
+      ? t.shell.assistantGenerativeEmpty
+      : t.shell.assistantEmpty;
 
   const speech = useSpeechToText({
     locale,
@@ -80,7 +109,7 @@ export const ChatPanel = ({
             {t.shell.assistantTitle}
           </Text>
           <Text variant="caption" className="text-neutral-500">
-            {t.shell.assistantSubtitle}
+            {subtitle}
           </Text>
         </div>
         <Button
@@ -95,6 +124,27 @@ export const ChatPanel = ({
         />
       </div>
 
+      <div className="flex gap-2 border-b border-neutral-100 px-4 py-2">
+        <Button
+          type="button"
+          variant={mode === 'general' ? 'primary' : 'outline'}
+          size="sm"
+          aria-pressed={mode === 'general'}
+          onClick={() => onModeChange('general')}
+        >
+          {t.shell.assistantTabGeneral}
+        </Button>
+        <Button
+          type="button"
+          variant={mode === 'generative' ? 'primary' : 'outline'}
+          size="sm"
+          aria-pressed={mode === 'generative'}
+          onClick={() => onModeChange('generative')}
+        >
+          {t.shell.assistantTabGenerative}
+        </Button>
+      </div>
+
       {session.isLoading ? (
         <div className="flex min-h-0 flex-1 flex-col gap-3 px-4 py-6">
           <Skeleton className="h-5 w-2/3" />
@@ -107,6 +157,7 @@ export const ChatPanel = ({
         <WelcomeEmpty
           locale={locale}
           displayName={displayName}
+          mode={mode}
           onSendMessage={handleSend}
           disabled={isBusy}
         />
@@ -114,7 +165,7 @@ export const ChatPanel = ({
         <MessageList
           messages={messages}
           locale={locale}
-          emptyLabel={t.shell.assistantEmpty}
+          emptyLabel={emptyLabel}
           thinkingLabel={t.shell.assistantThinking}
           onNavigate={handleNavigate}
           onSendMessage={handleSend}
@@ -160,7 +211,7 @@ export const ChatPanel = ({
           </div>
 
           <form
-            className="flex items-center gap-2 px-3 pb-2 w-full"
+            className="flex w-full items-center gap-2 px-3 pb-2"
             onSubmit={(event) => {
               event.preventDefault();
               handleSend(input);
@@ -189,17 +240,9 @@ export const ChatPanel = ({
               fullWidth
               onChange={(event) => setInput(event.target.value)}
               placeholder={
-                speech.isListening
-                  ? t.shell.assistantListening
-                  : t.shell.assistantPlaceholder
+                speech.isListening ? t.shell.assistantListening : placeholder
               }
               disabled={isBusy}
-              // onKeyDown={(event) => {
-              //   if (event.key === 'Enter' && !event.shiftKey) {
-              //     event.preventDefault();
-              //     handleSend(input);
-              //   }
-              // }}
             />
 
             <Button

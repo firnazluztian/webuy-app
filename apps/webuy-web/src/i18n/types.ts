@@ -28,9 +28,12 @@ export interface Messages {
     assistantBubbleClose: string;
     assistantTitle: string;
     assistantSubtitle: string;
+    assistantGenerativeSubtitle: string;
     assistantPlaceholder: string;
+    assistantGenerativePlaceholder: string;
     assistantSend: string;
     assistantEmpty: string;
+    assistantGenerativeEmpty: string;
     assistantThinking: string;
     assistantError: string;
     assistantClear: string;
@@ -44,6 +47,8 @@ export interface Messages {
     assistantListening: string;
     assistantVoicePermissionError: string;
     assistantVoiceError: string;
+    assistantTabGeneral: string;
+    assistantTabGenerative: string;
   };
   home: {
     heroTitle: string;

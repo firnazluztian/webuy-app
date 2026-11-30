@@ -8,14 +8,25 @@ import {
   loadAssistantMessages,
   saveAssistantMessages,
 } from '@/features/assistant/storage';
+import type { AssistantMode } from '@/features/assistant/types';
 import type { Locale } from '@/i18n/types';
 import { getStoredToken } from '@/lib/commerce-api';
 
-export function useAssistantChat(locale: Locale) {
+const CHAT_IDS: Record<AssistantMode, string> = {
+  general: 'webuy-assistant',
+  generative: 'webuy-assistant-generative',
+};
+
+export function useAssistantChat(locale: Locale, mode: AssistantMode) {
   const localeRef = useRef(locale);
   localeRef.current = locale;
 
-  const [initialMessages] = useState<UIMessage[]>(() => loadAssistantMessages());
+  const modeRef = useRef(mode);
+  modeRef.current = mode;
+
+  const [initialMessages] = useState<UIMessage[]>(() =>
+    loadAssistantMessages(mode),
+  );
 
   const transport = useMemo(
     () =>
@@ -31,24 +42,25 @@ export function useAssistantChat(locale: Locale) {
         },
         body: () => ({
           locale: localeRef.current,
+          mode: modeRef.current,
         }),
       }),
     [],
   );
 
   const chat = useChat({
-    id: 'webuy-assistant',
+    id: CHAT_IDS[mode],
     transport,
     messages: initialMessages,
   });
 
   useEffect(() => {
-    saveAssistantMessages(chat.messages);
-  }, [chat.messages]);
+    saveAssistantMessages(mode, chat.messages);
+  }, [chat.messages, mode]);
 
   const clearConversation = () => {
     chat.setMessages([]);
-    clearAssistantMessages();
+    clearAssistantMessages(mode);
   };
 
   return {

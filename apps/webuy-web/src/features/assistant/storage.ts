@@ -1,15 +1,29 @@
 import type { UIMessage } from 'ai';
+import type { AssistantMode } from '@/features/assistant/types';
+import { isAssistantMode } from '@/features/assistant/types';
 
 export const ASSISTANT_CHAT_STORAGE_KEY = 'webuy-assistant-chat-v1';
+export const ASSISTANT_GENERATIVE_CHAT_STORAGE_KEY =
+  'webuy-assistant-chat-generative-v1';
 export const ASSISTANT_BUBBLE_DISMISSED_KEY = 'webuy-assistant-bubble-dismissed-v1';
+export const ASSISTANT_MODE_STORAGE_KEY = 'webuy-assistant-mode-v1';
 
-export function loadAssistantMessages(): UIMessage[] {
+const CHAT_STORAGE_KEYS: Record<AssistantMode, string> = {
+  general: ASSISTANT_CHAT_STORAGE_KEY,
+  generative: ASSISTANT_GENERATIVE_CHAT_STORAGE_KEY,
+};
+
+export function assistantChatStorageKey(mode: AssistantMode): string {
+  return CHAT_STORAGE_KEYS[mode];
+}
+
+export function loadAssistantMessages(mode: AssistantMode): UIMessage[] {
   if (typeof window === 'undefined') {
     return [];
   }
 
   try {
-    const raw = window.localStorage.getItem(ASSISTANT_CHAT_STORAGE_KEY);
+    const raw = window.localStorage.getItem(assistantChatStorageKey(mode));
     if (!raw) {
       return [];
     }
@@ -23,21 +37,24 @@ export function loadAssistantMessages(): UIMessage[] {
   }
 }
 
-export function saveAssistantMessages(messages: UIMessage[]): void {
+export function saveAssistantMessages(
+  mode: AssistantMode,
+  messages: UIMessage[],
+): void {
   if (typeof window === 'undefined') {
     return;
   }
   window.localStorage.setItem(
-    ASSISTANT_CHAT_STORAGE_KEY,
+    assistantChatStorageKey(mode),
     JSON.stringify(messages),
   );
 }
 
-export function clearAssistantMessages(): void {
+export function clearAssistantMessages(mode: AssistantMode): void {
   if (typeof window === 'undefined') {
     return;
   }
-  window.localStorage.removeItem(ASSISTANT_CHAT_STORAGE_KEY);
+  window.localStorage.removeItem(assistantChatStorageKey(mode));
 }
 
 /** localStorage: dismiss is a preference that should survive refresh + new tabs. */
@@ -53,4 +70,20 @@ export function saveAssistantBubbleDismissed(): void {
     return;
   }
   window.localStorage.setItem(ASSISTANT_BUBBLE_DISMISSED_KEY, '1');
+}
+
+/** Last selected General / Generative UI mode. */
+export function loadAssistantMode(): AssistantMode {
+  if (typeof window === 'undefined') {
+    return 'general';
+  }
+  const raw = window.localStorage.getItem(ASSISTANT_MODE_STORAGE_KEY);
+  return isAssistantMode(raw) ? raw : 'general';
+}
+
+export function saveAssistantMode(mode: AssistantMode): void {
+  if (typeof window === 'undefined') {
+    return;
+  }
+  window.localStorage.setItem(ASSISTANT_MODE_STORAGE_KEY, mode);
 }

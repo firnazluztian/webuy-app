@@ -25,9 +25,14 @@ const ko: Messages = {
     assistantBubbleClose: '메시지 닫기',
     assistantTitle: `${BRAND_NAME} 어시스턴트`,
     assistantSubtitle: '상품 추천과 카탈로그로 바로 이동하세요.',
+    assistantGenerativeSubtitle:
+      '스토어프론트를 조작하세요 — 검색 필터, 정렬, 이동.',
     assistantPlaceholder: '상품에 대해 물어보세요…',
+    assistantGenerativePlaceholder: '페이지에서 바꿀 내용을 말해 주세요…',
     assistantSend: '메시지 보내기',
     assistantEmpty: '추천, 최저가, 또는 원하는 상품을 찾아보세요.',
+    assistantGenerativeEmpty:
+      '정렬, 필터, 검색 열기, 장바구니 이동을 요청하면 페이지를 업데이트합니다.',
     assistantThinking: '생각 중…',
     assistantError: '문제가 발생했습니다. 다시 시도해 주세요.',
     assistantClear: '대화 지우기',
@@ -42,6 +47,8 @@ const ko: Messages = {
     assistantVoicePermissionError:
       '마이크 권한이 차단되었습니다. 브라우저 설정에서 허용해 주세요.',
     assistantVoiceError: '음성 입력에 실패했습니다. 다시 시도하거나 직접 입력해 주세요.',
+    assistantTabGeneral: '일반',
+    assistantTabGenerative: '생성형 UI',
   },
   home: {
     heroTitle: '필요한 상품을 찾아보세요',

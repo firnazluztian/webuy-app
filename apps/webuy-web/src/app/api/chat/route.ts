@@ -5,11 +5,19 @@ import {
   streamText,
   type UIMessage,
 } from 'ai';
+import { isAssistantMode } from '@/features/assistant/types';
+import type { AssistantMode } from '@/features/assistant/types';
 import { isLocale } from '@/i18n/config';
 import type { Locale } from '@/i18n/types';
 import { assistantModel } from '@/lib/assistant/model';
-import { buildAssistantSystemPrompt } from '@/lib/assistant/system-prompt';
-import { createAssistantTools } from '@/lib/assistant/tools';
+import {
+  buildAssistantSystemPrompt,
+  buildGenerativeSystemPrompt,
+} from '@/lib/assistant/system-prompt';
+import {
+  createAssistantTools,
+  createGenerativeAssistantTools,
+} from '@/lib/assistant/tools';
 
 export const maxDuration = 60;
 
@@ -32,17 +40,30 @@ export async function POST(req: Request) {
   const body = (await req.json()) as {
     messages?: UIMessage[];
     locale?: string;
+    mode?: string;
   };
 
   const messages = body.messages ?? [];
   const rawLocale = body.locale ?? 'en';
   const locale: Locale = isLocale(rawLocale) ? rawLocale : 'en';
+  const mode: AssistantMode = isAssistantMode(body.mode)
+    ? body.mode
+    : 'general';
+
+  const system =
+    mode === 'generative'
+      ? buildGenerativeSystemPrompt(locale)
+      : buildAssistantSystemPrompt(locale);
+  const tools =
+    mode === 'generative'
+      ? createGenerativeAssistantTools(locale)
+      : createAssistantTools(locale);
 
   const result = streamText({
     model: assistantModel,
-    system: buildAssistantSystemPrompt(locale),
+    system,
     messages: await convertToModelMessages(messages),
-    tools: createAssistantTools(),
+    tools,
     stopWhen: [isStepCount(8), hasToolCall('present_ui')],
   });
 

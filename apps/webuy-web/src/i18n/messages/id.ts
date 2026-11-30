@@ -25,10 +25,15 @@ const id: Messages = {
     assistantBubbleClose: 'Tutup pesan',
     assistantTitle: `Asisten ${BRAND_NAME}`,
     assistantSubtitle: 'Rekomendasi produk dan pintasan ke katalog.',
+    assistantGenerativeSubtitle:
+      'Kendalikan toko — filter pencarian, urutan, dan navigasi.',
     assistantPlaceholder: 'Tanya tentang produk…',
+    assistantGenerativePlaceholder: 'Bilang apa yang ingin diubah di halaman…',
     assistantSend: 'Kirim pesan',
     assistantEmpty:
       'Minta rekomendasi, produk termurah, atau bantuan mencari produk.',
+    assistantGenerativeEmpty:
+      'Minta urutkan, filter, buka pencarian, atau ke keranjang — saya akan ubah halaman.',
     assistantThinking: 'Memikirkan…',
     assistantError: 'Terjadi kesalahan. Coba lagi.',
     assistantClear: 'Hapus chat',
@@ -43,6 +48,8 @@ const id: Messages = {
     assistantVoicePermissionError:
       'Akses mikrofon diblokir. Izinkan di pengaturan browser untuk memakai input suara.',
     assistantVoiceError: 'Input suara gagal. Coba lagi atau ketik pesanmu.',
+    assistantTabGeneral: 'Umum',
+    assistantTabGenerative: 'UI Generatif',
   },
   home: {
     heroTitle: 'Temukan yang Anda butuhkan',

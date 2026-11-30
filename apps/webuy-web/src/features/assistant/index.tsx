@@ -8,3 +8,5 @@ export {
   uiBlockSchema,
 } from '@/features/assistant/schema';
 export type { PresentUiPayload, UiBlock } from '@/features/assistant/schema';
+export type { AssistantMode } from '@/features/assistant/types';
+export { isAssistantMode } from '@/features/assistant/types';

@@ -25,10 +25,15 @@ const en: Messages = {
     assistantBubbleClose: 'Dismiss message',
     assistantTitle: `${BRAND_NAME} Assistant`,
     assistantSubtitle: 'Product tips, picks, and short cuts into the catalog.',
+    assistantGenerativeSubtitle:
+      'Command the storefront — search filters, sort, and navigation.',
     assistantPlaceholder: 'Ask about products…',
+    assistantGenerativePlaceholder: 'Tell me what to change on the page…',
     assistantSend: 'Send message',
     assistantEmpty:
       'Ask for recommendations, cheapest picks, or help finding a product.',
+    assistantGenerativeEmpty:
+      'Ask to sort, filter, open search, or go to cart — I will update the page.',
     assistantThinking: 'Thinking…',
     assistantError: 'Something went wrong. Try again.',
     assistantClear: 'Clear chat',
@@ -43,6 +48,8 @@ const en: Messages = {
     assistantVoicePermissionError:
       'Microphone access was blocked. Allow it in browser settings to use voice input.',
     assistantVoiceError: 'Voice input failed. Try again or type your message.',
+    assistantTabGeneral: 'General',
+    assistantTabGenerative: 'Generative UI',
   },
   home: {
     heroTitle: 'Find what you need',
