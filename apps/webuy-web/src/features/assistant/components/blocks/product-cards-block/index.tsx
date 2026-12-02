@@ -2,12 +2,11 @@
 
 import Image from "next/image";
 import { Button, Icon, Skeleton, Text } from "@kiichan/design-system";
-import { useQueries } from "@tanstack/react-query";
+import { ProductUnavailable } from "@/features/assistant/components/product-unavailable";
+import { useHydratedProducts } from "@/features/assistant/hooks/use-hydrated-products";
 import type { ProductCardsBlock } from "@/features/assistant/schema";
 import { useFormatMoney } from "@/features/shell/hooks/use-format-money";
 import type { Locale } from "@/i18n/types";
-import { fetchProduct } from "@/lib/client-api";
-import { queryKeys, staleTimes } from "@/lib/query-keys";
 
 interface AssistantProductCardsBlockProps {
   block: ProductCardsBlock;
@@ -21,22 +20,14 @@ export const AssistantProductCardsBlock = ({
   onNavigate,
 }: AssistantProductCardsBlockProps) => {
   const { format } = useFormatMoney();
-  const productQueries = useQueries({
-    queries: block.products.map((item) => ({
-      queryKey: queryKeys.products.detail(String(item.id)),
-      queryFn: () => fetchProduct(item.id),
-      staleTime: staleTimes.products,
-    })),
-  });
+  const hydrated = useHydratedProducts(block.products.map((item) => item.id));
 
   return (
     <ul className="flex flex-col gap-3">
       {block.products.map((item, index) => {
-        const query = productQueries[index];
-        const product = query?.data;
-        const isPending = query?.isPending ?? true;
+        const entry = hydrated[index];
 
-        if (isPending) {
+        if (!entry || entry.status === "pending") {
           return (
             <li
               key={item.id}
@@ -59,18 +50,18 @@ export const AssistantProductCardsBlock = ({
           );
         }
 
-        if (query?.isError || !product) {
+        if (entry.status === "error") {
           return (
             <li
               key={item.id}
               className="min-h-30 rounded-xl bg-primary-50/60 p-3"
             >
-              <Text variant="caption" className="text-neutral-600">
-                Product #{item.id} is unavailable.
-              </Text>
+              <ProductUnavailable id={item.id} />
             </li>
           );
         }
+
+        const { product } = entry;
 
         return (
           <li
