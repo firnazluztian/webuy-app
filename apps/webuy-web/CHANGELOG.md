@@ -1,5 +1,9 @@
 # Changelog — @webuy/web
 
+## [web@0.1.4] - 2026-12-02
+
+- feat: add more component blocks
+
 ## [web@0.1.3] - 2026-12-02
 
 - chore: change branding
