@@ -1,5 +1,9 @@
 # Changelog — @webuy/web
 
+## [web@0.1.3] - 2026-12-02
+
+- chore: change branding
+
 ## [web@0.1.2] - 2026-11-30
 
 - feat: add gen ui tabs
