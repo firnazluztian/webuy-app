@@ -180,6 +180,7 @@ export const AssistantFab = ({ locale }: AssistantFabProps) => {
           offset={12}
           triggerScaleOnOpen={false}
           zIndex={60}
+
           isOpen={popoverOpen}
           onOpenChange={(open) => {
             if (isExpanded) {
@@ -190,7 +191,7 @@ export const AssistantFab = ({ locale }: AssistantFabProps) => {
             }
             setIsOpen(open);
           }}
-          className="m-0 max-w-2xl w-full overflow-hidden rounded-lg p-0"
+          className="m-0 max-w-2xl w-full overflow-hidden rounded-4xl p-0"
           content={
             <div className="flex h-[min(70vh,560px)] w-[min(100vw-2rem,24rem)] flex-col overflow-hidden sm:w-md">
               <ChatPanel {...panelProps} isOpen={popoverOpen} />
