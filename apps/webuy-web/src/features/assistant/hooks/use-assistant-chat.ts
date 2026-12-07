@@ -3,6 +3,7 @@
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport, type UIMessage } from 'ai';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { getAssistantClientContext } from '@/features/assistant/client-context';
 import {
   clearAssistantMessages,
   loadAssistantMessages,
@@ -43,6 +44,7 @@ export function useAssistantChat(locale: Locale, mode: AssistantMode) {
         body: () => ({
           locale: localeRef.current,
           mode: modeRef.current,
+          context: getAssistantClientContext(),
         }),
       }),
     [],

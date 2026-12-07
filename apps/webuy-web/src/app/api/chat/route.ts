@@ -11,6 +11,10 @@ import { isLocale } from '@/i18n/config';
 import type { Locale } from '@/i18n/types';
 import { assistantModel } from '@/lib/assistant/model';
 import {
+  buildRequestContextPrompt,
+  parseClientContext,
+} from '@/lib/assistant/request-context';
+import {
   buildAssistantSystemPrompt,
   buildGenerativeSystemPrompt,
 } from '@/lib/assistant/system-prompt';
@@ -41,6 +45,7 @@ export async function POST(req: Request) {
     messages?: UIMessage[];
     locale?: string;
     mode?: string;
+    context?: unknown;
   };
 
   const messages = body.messages ?? [];
@@ -50,10 +55,13 @@ export async function POST(req: Request) {
     ? body.mode
     : 'general';
 
-  const system =
+  const basePrompt =
     mode === 'generative'
       ? buildGenerativeSystemPrompt(locale)
       : buildAssistantSystemPrompt(locale);
+  const system = `${basePrompt}\n\n${buildRequestContextPrompt(
+    parseClientContext(body.context),
+  )}`;
   const tools =
     mode === 'generative'
       ? createGenerativeAssistantTools(locale)

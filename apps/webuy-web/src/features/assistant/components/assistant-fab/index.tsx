@@ -3,6 +3,7 @@
 import { Button, Dialog, Popover } from '@kiichan/design-system';
 import { Mascot } from 'page-mascot';
 import { useEffect, useState } from 'react';
+import { DESKTOP_MEDIA_QUERY } from '@/features/assistant/client-context';
 import { ChatPanel } from '@/features/assistant/components/chat-panel';
 import { useAssistantChat } from '@/features/assistant/hooks/use-assistant-chat';
 import { usePageControlEffects } from '@/features/assistant/hooks/use-page-control-effects';
@@ -78,7 +79,7 @@ export const AssistantFab = ({ locale }: AssistantFabProps) => {
   }, []);
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia('(min-width: 640px)');
+    const mediaQuery = window.matchMedia(DESKTOP_MEDIA_QUERY);
     const sync = () => {
       setIsDesktop(mediaQuery.matches);
     };
