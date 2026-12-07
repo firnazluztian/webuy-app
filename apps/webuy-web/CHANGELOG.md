@@ -1,5 +1,9 @@
 # Changelog — @webuy/web
 
+## [web@0.1.5] - 2026-12-07
+
+- feat: enhance daytime aware, and platform
+
 ## [web@0.1.4] - 2026-12-02
 
 - feat: add more component blocks
