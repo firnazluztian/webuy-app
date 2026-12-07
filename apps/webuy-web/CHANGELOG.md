@@ -1,5 +1,9 @@
 # Changelog — @webuy/web
 
+## [web@0.1.6] - 2026-12-07
+
+- chore: update rounded popover
+
 ## [web@0.1.5] - 2026-12-07
 
 - feat: enhance daytime aware, and platform
